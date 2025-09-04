@@ -1,0 +1,193 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}Checkout - StationeryPro{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>
+                        Checkout
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Customer Information -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Customer Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="name" class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Shipping Address -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Shipping Address</h5>
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Full Address *</label>
+                                <textarea class="form-control" id="address" name="address" rows="3" required placeholder="Street address, city, state, postal code"></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Method -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Payment Method</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="cash_on_delivery" value="cod" checked>
+                                        <label class="form-check-label" for="cash_on_delivery">
+                                            <i class="fas fa-money-bill-wave me-2"></i>
+                                            Cash on Delivery
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="radio" name="payment_method" id="bank_transfer" value="transfer">
+                                        <label class="form-check-label" for="bank_transfer">
+                                            <i class="fas fa-university me-2"></i>
+                                            Bank Transfer
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Order Notes -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Order Notes (Optional)</h5>
+                            <textarea class="form-control" name="notes" rows="3" placeholder="Any special instructions for your order..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'view_cart' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Back to Cart
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {% for item in cart_items %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <small class="fw-bold">{{ item.name }}</small>
+                                    <br>
+                                    <small class="text-muted">Qty: {{ item.quantity }} × ₹{{ item.price|floatformat:2 }}</small>
+                                </div>
+                                <span class="fw-bold">₹{{ item.subtotal|floatformat:2 }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span class="text-success">Free</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tax (8%):</span>
+                        <span id="cart-tax">₹0.00</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong id="cart-total" class="text-success">₹0.00</strong>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle me-1"></i>
+                            Your order will be processed within 1-2 business days.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Info -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                    <h6>Secure Checkout</h6>
+                    <small class="text-muted">Your information is protected with SSL encryption</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate tax and total
+    const subtotal = {{ total }};
+    const tax = subtotal * 0.08;
+    const total = subtotal + tax;
+    
+    document.getElementById('cart-tax').textContent = '₹' + tax.toFixed(2);
+    document.getElementById('cart-total').textContent = '₹' + total.toFixed(2);
+    
+    // Form submission
+    const form = document.querySelector('form');
+    
+    form.addEventListener('submit', function(e) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+        submitBtn.disabled = true;
+        
+        // Form will submit normally, this is just for UX
+    });
+    
+    // Pre-fill form if user is logged in
+    {% if user.is_authenticated and customer %}
+        document.getElementById('name').value = "{{ customer.name }}";
+        document.getElementById('email').value = "{{ customer.email }}";
+        document.getElementById('phone').value = "{{ customer.phone }}";
+        document.getElementById('address').value = "{{ customer.address }}";
+    {% endif %}
+});
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Live Orders{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4 text-primary">Live Orders</h2>
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Order Date</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in ongoing_orders %}
+            <tr>
+                <td>#{{ order.id|stringformat:"05d" }}</td>
+                <td>{{ order.customer.name }}</td>
+                <td><span class="badge bg-info text-dark">{{ order.status|title }}</span></td>
+                <td>{{ order.order_date|date:"M d, Y H:i" }}</td>
+                <td>₹{{ order.total_amount }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">No live orders at the moment.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

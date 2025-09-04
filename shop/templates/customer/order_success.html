@@ -1,0 +1,84 @@
+{% extends 'customer/base.html' %}
+
+{% block title %}Order Confirmation - StationeryPro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body text-center p-5">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success mb-3"></i>
+                        <h2 class="fw-bold text-success">Order Placed Successfully!</h2>
+                        <p class="text-muted">Thank you for your order. We'll process it shortly.</p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mx-auto">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5 class="fw-bold">Order Details</h5>
+                                    <p class="mb-1"><strong>Order ID:</strong> #{{ order.id|stringformat:"05d" }}</p>
+                                    <p class="mb-1"><strong>Customer:</strong> {{ order.customer.name }}</p>
+                                    <p class="mb-1"><strong>Email:</strong> {{ order.customer.email }}</p>
+                                    <p class="mb-1"><strong>Total:</strong> <span class="text-success fw-bold">₹{{ order.total_amount|floatformat:2 }}</span></p>
+                                    <p class="mb-0"><strong>Status:</strong> 
+                                        <span class="badge bg-warning">{{ order.get_status_display }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>What's Next?</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0">
+                                    <div class="card-body">
+                                        <i class="fas fa-envelope fa-2x text-primary mb-2"></i>
+                                        <h6>Confirmation Email</h6>
+                                        <small class="text-muted">You'll receive an email confirmation shortly</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0">
+                                    <div class="card-body">
+                                        <i class="fas fa-box fa-2x text-warning mb-2"></i>
+                                        <h6>Processing</h6>
+                                        <small class="text-muted">We'll prepare your order within 1-2 business days</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card border-0">
+                                    <div class="card-body">
+                                        <i class="fas fa-truck fa-2x text-success mb-2"></i>
+                                        <h6>Delivery</h6>
+                                        <small class="text-muted">Your order will be delivered to your address</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'customer_store' %}" class="btn btn-primary">
+                            <i class="fas fa-home me-1"></i>
+                            Continue Shopping
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'customer_profile' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-user me-1"></i>
+                                View Profile
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
